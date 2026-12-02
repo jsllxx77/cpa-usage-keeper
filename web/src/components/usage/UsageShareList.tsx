@@ -3,7 +3,7 @@ import { USAGE_CHART_COMPOSITION_COLORS } from '@/utils/usage/chartConfig';
 import { useTranslation } from 'react-i18next';
 import { MetricChip } from '@/components/ui';
 import { formatCompactNumber, formatFixedTwoDecimals, formatUsd } from '@/utils/usage';
-import styles from '@/pages/UsagePage.module.scss';
+import styles from './OverviewActivity.module.scss';
 
 export interface UsageShareItem {
   key: string;

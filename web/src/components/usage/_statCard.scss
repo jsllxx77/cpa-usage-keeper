@@ -1,0 +1,31 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// fork: Geist 指标卡：白底/纯黑底 1px 浅灰边框、8px 圆角、无阴影/渐变/彩条；Hover 只加深边框。
+// 原有的 --accent* 变量保留为兼容接口（调用方仍会传入），但不再参与渲染。
+@mixin base {
+  --accent: var(--text-primary);
+  --accent-soft: transparent;
+  --accent-border: var(--border-hover);
+
+  position: relative;
+  padding: 16px;
+  background: var(--bg-primary);
+  border-radius: var(--keeper-card-radius);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 132px;
+  box-shadow: none;
+  transition: border-color $transition-fast;
+  overflow: hidden;
+
+  &:hover {
+    border-color: var(--border-hover);
+  }
+
+  @include mobile {
+    min-height: 124px;
+  }
+}

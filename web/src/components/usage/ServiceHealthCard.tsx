@@ -5,7 +5,7 @@ import {
   ActivityHeatmapGrid,
   parseActivityTime,
 } from './ActivityHeatmapGrid';
-import styles from '@/pages/UsagePage.module.scss';
+import styles from './OverviewActivity.module.scss';
 
 // 健康度属于功能色：保留红→琥珀→绿语义，降低饱和度以贴合 Geist 灰阶界面。
 const HEALTH_LEVEL_COLORS = [

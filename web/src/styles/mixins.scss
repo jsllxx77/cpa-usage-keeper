@@ -80,3 +80,18 @@
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
+
+// fork: Geist 设置项卡片悬停仅加深边框，不上浮、无阴影。
+@mixin settings-card-hover-lift {
+  @media (hover: hover) and (pointer: fine) {
+    transition: border-color $transition-fast;
+
+    &:hover {
+      border-color: var(--border-hover);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
