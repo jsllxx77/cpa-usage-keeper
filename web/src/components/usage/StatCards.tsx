@@ -20,6 +20,7 @@ import {
 import { sparklineOptions } from '@/utils/usage/chartConfig';
 import type { UsageOverviewPayload, UsagePayload } from './hooks/useUsageData';
 import type { SparklineBundle } from './hooks/useSparklines';
+import { CountUpText } from './FirstRevealMotion';
 import { buildDailyAverageMetrics, DailyAverageCard } from './DailyAverageCard';
 import styles from './OverviewActivity.module.scss';
 
@@ -30,7 +31,7 @@ interface StatCardData {
   accent: string;
   accentSoft: string;
   accentBorder: string;
-  value: string;
+  value: ReactNode;
   meta?: ReactNode;
   trend: SparklineBundle | null;
 }
@@ -40,6 +41,8 @@ export interface StatCardsProps {
   loading: boolean;
   dailyAverageUsage: UsageOverviewPayload | null;
   reserveDailyAverage: boolean;
+  enterReady?: boolean;
+  firstReveal?: boolean;
   sparklines: {
     requests: SparklineBundle | null;
     tokens: SparklineBundle | null;
@@ -115,11 +118,16 @@ export function buildStatCardMetrics({ usage }: { usage: UsageOverviewPayload | 
   };
 }
 
+const formatLocaleInteger = (value: number): string => Math.round(value).toLocaleString();
+const formatPercentValue = (value: number): string => `${formatFixedTwoDecimals(value)}%`;
+
 export function StatCards({
   usage,
   loading,
   dailyAverageUsage,
   reserveDailyAverage,
+  enterReady = true,
+  firstReveal = false,
   sparklines,
 }: StatCardsProps) {
   const { t } = useTranslation();
@@ -145,7 +153,14 @@ export function StatCards({
       accent: 'var(--text-primary)',
       accentSoft: 'transparent',
       accentBorder: 'var(--border-hover)',
-      value: loading ? '-' : (usageSnapshot?.total_requests ?? 0).toLocaleString(),
+      value: loading ? '-' : (
+        <CountUpText
+          active={firstReveal}
+          integer
+          value={usageSnapshot?.total_requests ?? 0}
+          format={formatLocaleInteger}
+        />
+      ),
       meta: (
         <>
           <span className={styles.statMetaItem}>
@@ -171,7 +186,14 @@ export function StatCards({
       accent: 'var(--text-primary)',
       accentSoft: 'transparent',
       accentBorder: 'var(--border-hover)',
-      value: loading ? '-' : formatCompactNumber(usageSnapshot?.total_tokens ?? 0),
+      value: loading ? '-' : (
+        <CountUpText
+          active={firstReveal}
+          integer
+          value={usageSnapshot?.total_tokens ?? 0}
+          format={formatCompactNumber}
+        />
+      ),
       meta: (
         <>
           <span className={styles.statMetaItem}>
@@ -197,7 +219,9 @@ export function StatCards({
       accent: 'var(--text-primary)',
       accentSoft: 'transparent',
       accentBorder: 'var(--border-hover)',
-      value: loading ? '-' : formatPerMinuteValue(rateStats.rpm),
+      value: loading ? '-' : (
+        <CountUpText active={firstReveal} value={rateStats.rpm} format={formatPerMinuteValue} />
+      ),
       meta: (
         <span className={styles.statMetaItem}>
           {t('usage_stats.total_requests')}:{' '}
@@ -213,7 +237,9 @@ export function StatCards({
       accent: 'var(--text-primary)',
       accentSoft: 'transparent',
       accentBorder: 'var(--border-hover)',
-      value: loading ? '-' : formatPerMinuteValue(rateStats.tpm),
+      value: loading ? '-' : (
+        <CountUpText active={firstReveal} value={rateStats.tpm} format={formatPerMinuteValue} />
+      ),
       meta: (
         <span className={styles.statMetaItem}>
           {t('usage_stats.total_tokens')}:{' '}
@@ -229,7 +255,13 @@ export function StatCards({
       accent: 'var(--text-primary)',
       accentSoft: 'transparent',
       accentBorder: 'var(--border-hover)',
-      value: loading || cacheReadRateStats.cacheReadRate === null ? '-' : `${formatFixedTwoDecimals(cacheReadRateStats.cacheReadRate)}%`,
+      value: loading || cacheReadRateStats.cacheReadRate === null ? '-' : (
+        <CountUpText
+          active={firstReveal}
+          value={cacheReadRateStats.cacheReadRate}
+          format={formatPercentValue}
+        />
+      ),
       meta: (
         <>
           <span className={styles.statMetaItem}>
@@ -251,7 +283,9 @@ export function StatCards({
       accent: 'var(--text-primary)',
       accentSoft: 'transparent',
       accentBorder: 'var(--border-hover)',
-      value: loading ? '-' : formatUsd(totalCost),
+      value: loading ? '-' : (
+        <CountUpText active={firstReveal} value={totalCost} format={formatUsd} />
+      ),
       meta: (
         <>
           <span className={styles.statMetaItem}>
@@ -308,12 +342,15 @@ export function StatCards({
   );
 
   return (
-    <div className={styles.statsSection}>
+    <div
+      className={`${styles.statsSection} ${enterReady ? styles.overviewEnterStep0 : styles.overviewEnterPending}`}
+      data-section-enter={enterReady ? 'ready' : 'pending'}
+    >
       <div
         className={`${styles.primaryStatsRow} ${dailyAverageExpanded ? styles.primaryStatsRowExpanded : ''}`.trim()}
       >
         <div className={styles.dailyAverageSlot} aria-hidden={!dailyAverageExpanded}>
-          <DailyAverageCard usage={dailyAverageUsage} loading={loading} />
+          <DailyAverageCard usage={dailyAverageUsage} loading={loading} firstReveal={firstReveal} />
         </div>
         {primaryCards.map((card) => (
           <div key={card.key} className={styles.primaryStatSlot}>
